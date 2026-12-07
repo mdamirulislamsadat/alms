@@ -1,0 +1,310 @@
+<%- include('header') %>
+<div class="setup-page">
+  <% const stepOrder = ['role','age','weight','activity','experience','avatar','modules']; const stepIdx = stepOrder.indexOf(step); %>
+  <div class="setup-progress">
+    <div class="setup-progress-label">Step <%= stepIdx + 1 %> of <%= stepOrder.length %></div>
+    <div class="setup-progress-track">
+      <div class="setup-progress-fill" style="width: <%= Math.round(((stepIdx + 1) / stepOrder.length) * 100) %>%;"></div>
+    </div>
+  </div>
+
+  <% if(step === 'role') { %>
+  <h1 class="setup-title"><i class="fas fa-user"></i> Who Are You?</h1>
+  <p class="setup-sub">Select your primary role so we can recommend the best modules for you</p>
+
+  <form method="POST" action="/setup/role" id="roleForm">
+    <input type="hidden" name="role_id" id="roleInput" value="">
+    <div class="role-grid">
+      <% roles.forEach(function(r){ %>
+      <div class="role-card" onclick="pickRole(<%= r.id %>,this)" id="rc_<%= r.id %>">
+        <div class="check"><i class="fas fa-check"></i></div>
+        <div class="role-icon <%= r.name.toLowerCase() %>">
+          <%- r.name==='Student' ? '<i class="fas fa-graduation-cap"></i>' : r.name==='Professional' ? '<i class="fas fa-briefcase"></i>' : '<i class="fas fa-rocket"></i>' %>
+        </div>
+        <div class="role-name"><%= r.name %></div>
+        <div class="role-desc"><%= r.description %></div>
+      </div>
+      <% }) %>
+    </div>
+    <button type="submit" class="btn-continue" id="contBtn" disabled>Continue →</button>
+  </form>
+  <script>
+    function pickRole(id,el){
+      document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('selected'));
+      el.classList.add('selected');
+      document.getElementById('roleInput').value=id;
+      document.getElementById('contBtn').disabled=false;
+    }
+  </script>
+
+  <% } else if(step === 'age') { %>
+  <div class="setup-mascot">🎂</div>
+  <h1 class="setup-title">How old are you, <%= user.name.split(' ')[0] %>?</h1>
+  <p class="setup-sub">Helps us suggest a healthy sleep range for you. Totally optional.</p>
+
+  <form method="POST" action="/setup/age">
+    <div class="slider-question">
+      <div class="slider-value"><span id="ageVal"><%= user.age || 25 %></span><small>years old</small></div>
+      <input type="range" name="age" id="ageSlider" min="13" max="90" value="<%= user.age || 25 %>" class="range-slider">
+      <div class="slider-minmax"><span>13</span><span>90</span></div>
+    </div>
+    <div class="setup-actions">
+      <a href="/setup" class="btn-back-setup">← Back</a>
+      <div class="setup-actions-right">
+        <button type="submit" name="skip" value="1" class="btn-skip-setup">Skip</button>
+        <button type="submit" class="btn-launch">Continue <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </form>
+  <script>
+    (function() {
+      var s = document.getElementById('ageSlider'), v = document.getElementById('ageVal');
+      s.addEventListener('input', function() { v.textContent = s.value; });
+    })();
+  </script>
+
+  <% } else if(step === 'weight') { %>
+  <div class="setup-mascot">⚖️</div>
+  <h1 class="setup-title">What's your weight?</h1>
+  <p class="setup-sub">Used only to suggest a daily water goal that actually fits you. Optional, never shown to anyone else.</p>
+
+  <form method="POST" action="/setup/weight">
+    <div class="slider-question">
+      <div class="slider-value"><span id="weightVal"><%= user.weight_kg || 65 %></span><small>kg</small></div>
+      <input type="range" name="weight_kg" id="weightSlider" min="30" max="150" value="<%= user.weight_kg || 65 %>" class="range-slider">
+      <div class="slider-minmax"><span>30</span><span>150</span></div>
+    </div>
+    <div class="setup-actions">
+      <a href="/setup?step=age" class="btn-back-setup">← Back</a>
+      <div class="setup-actions-right">
+        <button type="submit" name="skip" value="1" class="btn-skip-setup">Skip</button>
+        <button type="submit" class="btn-launch">Continue <i class="fas fa-arrow-right"></i></button>
+      </div>
+    </div>
+  </form>
+  <script>
+    (function() {
+      var s = document.getElementById('weightSlider'), v = document.getElementById('weightVal');
+      s.addEventListener('input', function() { v.textContent = s.value; });
+    })();
+  </script>
+
+  <% } else if(step === 'activity') { %>
+  <h1 class="setup-title">How active are you day-to-day?</h1>
+  <p class="setup-sub">We'll use this to set a realistic weekly exercise target.</p>
+
+  <form method="POST" action="/setup/activity">
+    <div class="experience-grid">
+      <label class="experience-card">
+        <input type="radio" name="activity_level" value="sedentary">
+        <span class="experience-emoji">🪑</span>
+        <span class="experience-title">Mostly sedentary</span>
+        <span class="experience-desc">Desk job, little exercise</span>
+      </label>
+      <label class="experience-card">
+        <input type="radio" name="activity_level" value="lightly_active" checked>
+        <span class="experience-emoji">🚶</span>
+        <span class="experience-title">Lightly active</span>
+        <span class="experience-desc">Some walking or light exercise</span>
+      </label>
+      <label class="experience-card">
+        <input type="radio" name="activity_level" value="active">
+        <span class="experience-emoji">🏃</span>
+        <span class="experience-title">Active</span>
+        <span class="experience-desc">Regular exercise most weeks</span>
+      </label>
+      <label class="experience-card">
+        <input type="radio" name="activity_level" value="very_active">
+        <span class="experience-emoji">🔥</span>
+        <span class="experience-title">Very active</span>
+        <span class="experience-desc">Intense exercise most days</span>
+      </label>
+    </div>
+    <div class="setup-actions">
+      <a href="/setup?step=weight" class="btn-back-setup">← Back</a>
+      <button type="submit" class="btn-launch">Continue <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </form>
+
+  <% } else if(step === 'experience') { %>
+  <h1 class="setup-title">How on top of your routines are you these days?</h1>
+  <p class="setup-sub">So we know how much to throw at you at once — same idea as picking a starting point in a language app.</p>
+
+  <form method="POST" action="/setup/experience">
+    <div class="experience-grid">
+      <label class="experience-card">
+        <input type="radio" name="experience_level" value="beginner">
+        <span class="experience-emoji">🌱</span>
+        <span class="experience-title">Just starting out</span>
+        <span class="experience-desc">New to tracking things, keep it simple</span>
+      </label>
+      <label class="experience-card">
+        <input type="radio" name="experience_level" value="intermediate" checked>
+        <span class="experience-emoji">🌿</span>
+        <span class="experience-title">Somewhere in between</span>
+        <span class="experience-desc">I've got some habits going already</span>
+      </label>
+      <label class="experience-card">
+        <input type="radio" name="experience_level" value="experienced">
+        <span class="experience-emoji">🌳</span>
+        <span class="experience-title">Pretty on top of it</span>
+        <span class="experience-desc">Give me everything at once</span>
+      </label>
+    </div>
+    <div class="setup-actions">
+      <a href="/setup?step=activity" class="btn-back-setup">← Back</a>
+      <button type="submit" class="btn-launch">Continue <i class="fas fa-arrow-right"></i></button>
+    </div>
+  </form>
+
+  <% } else if(step === 'avatar') { %>
+  <div class="setup-mascot">🦉</div>
+  <h1 class="setup-title">Now, build your avatar!</h1>
+  <p class="setup-sub">Make it yours — this is how you'll show up everywhere in ALMS.</p>
+
+  <form method="POST" action="/setup/avatar" id="avatarForm">
+    <div class="avatar-builder" id="avatarBuilder" style="--av-skin:#F0B594;--av-hair:#3B2314;--av-shirt:#5B8DEF;">
+      <div class="avatar-preview">
+        <div id="avPreviewMale"><%- include('partials/avatar', { gender: 'male', size: 140 }) %></div>
+        <div id="avPreviewFemale" hidden><%- include('partials/avatar', { gender: 'female', size: 140 }) %></div>
+      </div>
+
+      <div class="avatar-opt-group">
+        <label>I am...</label>
+        <div class="avatar-gender-toggle">
+          <button type="button" class="avatar-gender-btn active" data-gender="male" id="genderMaleBtn">🙋‍♂️ A guy</button>
+          <button type="button" class="avatar-gender-btn" data-gender="female" id="genderFemaleBtn">🙋‍♀️ A girl</button>
+        </div>
+        <input type="hidden" name="gender" id="genderInput" value="male">
+      </div>
+
+      <div class="avatar-opt-group">
+        <label>Skin tone</label>
+        <div class="swatch-row" id="skinSwatches">
+          <% ['#FDE0C4','#F0B594','#C88A5E','#8D5A3C','#5C3A24'].forEach(function(c, i){ %>
+            <button type="button" class="swatch <%= i===1?'active':'' %>" data-val="<%= c %>" style="background:<%= c %>" aria-label="Skin tone"></button>
+          <% }) %>
+        </div>
+        <input type="hidden" name="skin" id="skinInput" value="#F0B594">
+      </div>
+
+      <div class="avatar-opt-group">
+        <label>Hair color</label>
+        <div class="swatch-row" id="hairSwatches">
+          <% ['#0F0A08','#3B2314','#8B5A2B','#C99A3D','#B0B0B0'].forEach(function(c, i){ %>
+            <button type="button" class="swatch <%= i===1?'active':'' %>" data-val="<%= c %>" style="background:<%= c %>" aria-label="Hair color"></button>
+          <% }) %>
+        </div>
+        <input type="hidden" name="hair" id="hairInput" value="#3B2314">
+      </div>
+
+      <div class="avatar-opt-group">
+        <label>Shirt color</label>
+        <div class="swatch-row" id="shirtSwatches">
+          <% ['#5B8DEF','#FF5A5F','#10B981','#8B5CF6','#64748B'].forEach(function(c, i){ %>
+            <button type="button" class="swatch <%= i===0?'active':'' %>" data-val="<%= c %>" style="background:<%= c %>" aria-label="Shirt color"></button>
+          <% }) %>
+        </div>
+        <input type="hidden" name="shirt" id="shirtInput" value="#5B8DEF">
+      </div>
+    </div>
+
+    <div class="setup-actions">
+      <a href="/setup?step=experience" class="btn-back-setup">← Back</a>
+      <button type="submit" class="btn-launch"><i class="fas fa-arrow-right"></i> Continue</button>
+    </div>
+  </form>
+  <script>
+  (function() {
+    var builder = document.getElementById('avatarBuilder');
+    var maleBtn = document.getElementById('genderMaleBtn');
+    var femaleBtn = document.getElementById('genderFemaleBtn');
+    var maleAv = document.getElementById('avPreviewMale');
+    var femaleAv = document.getElementById('avPreviewFemale');
+    var genderInput = document.getElementById('genderInput');
+
+    function setGender(g) {
+      genderInput.value = g;
+      maleBtn.classList.toggle('active', g === 'male');
+      femaleBtn.classList.toggle('active', g === 'female');
+      maleAv.hidden = g !== 'male';
+      femaleAv.hidden = g !== 'female';
+    }
+    maleBtn.addEventListener('click', function() { setGender('male'); });
+    femaleBtn.addEventListener('click', function() { setGender('female'); });
+
+    function wireSwatches(containerId, inputId, cssVar) {
+      var container = document.getElementById(containerId);
+      var input = document.getElementById(inputId);
+      container.querySelectorAll('.swatch').forEach(function(sw) {
+        sw.addEventListener('click', function() {
+          container.querySelectorAll('.swatch').forEach(function(s) { s.classList.remove('active'); });
+          sw.classList.add('active');
+          var val = sw.dataset.val;
+          input.value = val;
+          builder.style.setProperty(cssVar, val);
+        });
+      });
+    }
+    wireSwatches('skinSwatches', 'skinInput', '--av-skin');
+    wireSwatches('hairSwatches', 'hairInput', '--av-hair');
+    wireSwatches('shirtSwatches', 'shirtInput', '--av-shirt');
+  })();
+  </script>
+
+  <% } else if(step === 'modules') { %>
+  <div class="role-badge-top">
+    <span class="role-badge"><i class="fas fa-user"></i> <%= user.role %></span>
+  </div>
+  <h1 class="setup-title"><i class="fas fa-puzzle-piece"></i> Customize Your Workspace</h1>
+  <p class="setup-sub">
+    <% if(user.experience_level === 'beginner') { %>
+      We kept this short since you're just starting out. You can always turn more on later from Settings.
+    <% } else { %>
+      We've recommended modules based on your role. Toggle them to fit your needs.
+    <% } %>
+  </p>
+  <p class="selected-count">Selected: <span id="selCount"><%= recommended.length %></span> modules</p>
+
+  <form method="POST" action="/setup/modules" id="modForm">
+    <div class="mod-grid">
+      <% modules.forEach(function(mod){ %>
+      <% const isRec = recommended.includes(mod.id); %>
+      <div class="mod-toggle-card <%= isRec ? 'on' : '' %>" id="mcard_<%= mod.id %>">
+        <% if(isRec){ %><div class="rec-badge">Recommended</div><% } %>
+        <div class="mod-top">
+          <div class="mod-icon-sm">
+            <%- mod.slug==='tasks'?'<i class="fas fa-tasks"></i>':mod.slug==='study'?'<i class="fas fa-book-open"></i>':mod.slug==='finance'?'<i class="fas fa-money-bill-wave"></i>':mod.slug==='health'?'<i class="fas fa-heart"></i>':mod.slug==='notes'?'<i class="fas fa-sticky-note"></i>':mod.slug==='calendar'?'<i class="fas fa-calendar-alt"></i>':mod.slug==='reminders'?'<i class="fas fa-clock"></i>':mod.slug==='alarms'?'<i class="fas fa-bell"></i>':mod.slug==='subjects'?'<i class="fas fa-book"></i>':mod.slug==='habits'?'<i class="fas fa-fire"></i>':mod.slug==='screentime'?'<i class="fas fa-mobile-alt"></i>':mod.slug==='journal'?'<i class="fas fa-pen"></i>':mod.slug==='goals'?'<i class="fas fa-bullseye"></i>':mod.slug==='reports'?'<i class="fas fa-chart-line"></i>':'<i class="fas fa-pencil-alt"></i>' %>
+          </div>
+          <div class="mod-info-sm">
+            <h4><%= mod.name %></h4>
+            <p><%= mod.description %></p>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <label class="toggle-switch">
+            <input type="checkbox" name="modules" value="<%= mod.id %>" <%= isRec ? 'checked' : '' %> onchange="updateCount()">
+            <span class="toggle-slider"></span>
+          </label>
+        </div>
+      </div>
+      <% }) %>
+    </div>
+    <div class="setup-actions">
+      <a href="/setup?step=avatar" class="btn-back-setup">← Back</a>
+      <button type="submit" class="btn-launch"><i class="fas fa-rocket"></i> Launch Workspace</button>
+    </div>
+  </form>
+  <script>
+    function updateCount(){
+      const c=document.querySelectorAll('input[name="modules"]:checked').length;
+      document.getElementById('selCount').textContent=c;
+      document.querySelectorAll('.mod-toggle-card').forEach(card=>{
+        const cb=card.querySelector('input[type="checkbox"]');
+        if(cb.checked) card.classList.add('on'); else card.classList.remove('on');
+      });
+    }
+  </script>
+  <% } %>
+</div>
+<%- include('footer') %>
